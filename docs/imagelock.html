@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>ImageLock · AI FixPack</title>
+<style>
+:root{--ink:#182721;--green:#10634e;--mint:#e1f3ea;--line:#d8dfd8;--soft:#596b62;--paper:#f7f7f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+button,.pick{cursor:pointer;transition:background .15s;border:0}
+button:disabled,.pick.disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,.pick:focus-within{outline:3px solid #388a77;outline-offset:3px}
+main,header{width:min(1160px,93%);margin:auto}
+header,.row,.brand,.head,.between,.switch{display:flex;align-items:center}
+header,.between,.head{justify-content:space-between}
+header{height:74px;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-size:21px;font-weight:820;letter-spacing:-.8px;gap:10px}
+.mark{position:relative;width:32px;height:32px;border-radius:9px;background:var(--green)}
+.mark:before,.mark:after{content:"";position:absolute;width:11px;height:11px;border-radius:3px;border:2px solid #fff}
+.mark:before{left:6px;top:6px}.mark:after{top:12px;left:12px;background:var(--green);border-color:#adf1cc}
+.row{gap:12px}.switch{padding:3px;background:#edf0eb;border-radius:10px;gap:1px}
+.switch button{border-radius:8px;padding:7px 12px;color:var(--soft);background:transparent;font-size:13px;font-weight:650}
+.switch button[aria-pressed=true]{color:var(--green);background:#fff;box-shadow:0 1px 3px #16271c1c}
+.switch button:hover:enabled,.pick:hover,.plain:hover:enabled{background:#e2ebe2}
+.head{margin:30px 0 23px;gap:15px;align-items:flex-end}
+h1,h2,p{margin:0}
+h1{font-size:clamp(35px,4vw,48px);letter-spacing:-2px;line-height:1.12;margin-bottom:8px}
+h2{font-size:17px;font-weight:740;letter-spacing:-.4px}
+.muted,.hint,footer{color:var(--soft)}
+.hint,footer{font-size:13px}
+.plain{background:#fff;border:1px solid var(--line);padding:9px 14px;border-radius:10px;font-size:14px;font-weight:650;white-space:nowrap}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 348px;gap:18px;align-items:start}
+.card{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+.preview{padding:16px}
+.between{gap:8px;flex-wrap:wrap}
+.flag{font-size:12px;font-weight:650;border-radius:20px;padding:5px 10px;background:var(--mint);color:var(--green);white-space:nowrap}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;margin:15px 0;background-color:#f0f2ed;background-image:conic-gradient(#e7ebe4 25%,transparent 25% 50%,#e7ebe4 50% 75%,transparent 75%);background-size:22px 22px;min-height:300px;border-radius:10px;overflow:hidden;padding:0}
+#frame{position:relative;max-width:100%;margin:auto;line-height:0;overflow:hidden;touch-action:none;user-select:none;cursor:crosshair}
+canvas{display:block;width:100%;height:auto}
+#box{pointer-events:none;position:absolute;outline:2px solid #fff;outline-offset:-2px;box-shadow:inset 0 0 0 4px var(--green),0 0 0 200vmax #0f201e2b}
+#empty{text-align:center;padding:35px;font-weight:600}
+aside{padding:20px}
+.pick{display:flex;align-items:center;gap:11px;padding:12px;margin:10px 0;border-radius:11px;border:1px dashed #9dafa4;position:relative;background:#fafbf8;font-weight:650;line-height:1.3}
+.pick input{width:1px;height:1px;opacity:0;position:absolute}
+.pick svg{width:22px;height:22px;flex:none;color:var(--green)}
+.pick span{min-width:0}
+small{display:block;margin-top:3px;font-size:12px;color:var(--soft);font-weight:450;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+hr{margin:18px 0;border:0;border-top:1px solid var(--line)}
+.coords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:10px 0}
+.coords label{font-size:12px;font-weight:650}
+.coords input{margin-top:5px;display:block;width:100%;background:#fafbf8;border:1px solid #cdd7cf;padding:8px 6px;border-radius:8px;font-size:15px;font-variant-numeric:tabular-nums}
+#stats{border-radius:12px;background:var(--mint);padding:13px;margin:16px 0 12px;color:var(--green)}
+#stats .between{font-size:13px;gap:4px 8px;align-items:baseline}
+#stats b{font-variant-numeric:tabular-nums;font-size:16px}
+#download{background:var(--green);color:white;width:100%;padding:12px;border-radius:11px;font-weight:700}
+#download:enabled:hover{background:#084737}
+#alert{margin:12px 0;color:#9d341f;font-size:14px;font-weight:550}
+#alert:empty{display:none}
+#toggle{display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px}
+#outline{accent-color:var(--green);height:16px;width:16px}
+footer{padding:18px 0 28px;max-width:870px}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.stage{min-height:180px}.head{margin:20px 0 16px}.preview{padding:12px}aside{padding:16px}.status{display:none}header{height:63px}}
+@media(max-width:530px){.head{flex-wrap:wrap;gap:10px}.head .plain{padding:6px 12px}.switch button{padding:7px 8px}.grid{gap:12px}.coords input{font-size:16px}.brand{font-size:19px}.stage{margin:10px 0}.hint{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark" aria-hidden="true"></div>AI FixPack</div>
+  <div class="row"><span class="status hint" data-t="offline"></span><div class="switch"><button id="en" lang="en" aria-pressed="true">EN</button><button id="ru" lang="ru" aria-pressed="false">RU</button></div></div>
+</header>
+<main>
+  <div class="head"><div><h1>ImageLock</h1><p class="muted" data-t="intro"></p></div><button id="demo" class="plain" data-t="demo"></button></div>
+  <div class="grid">
+    <section class="card preview">
+      <div class="between">
+        <div class="switch" id="views"><button data-t="original" data-view="original"></button><button data-t="edited" data-view="edited"></button><button data-t="result" data-view="result"></button></div>
+        <span class="flag" id="size"></span>
+      </div>
+      <div class="stage">
+        <div id="frame" hidden><canvas id="canvas"></canvas><div id="box"></div></div>
+        <p id="empty" class="muted" data-t="empty"></p>
+      </div>
+      <div class="between"><span class="hint" data-t="drag"></span><label id="toggle"><input id="outline" type="checkbox" checked><span data-t="outline"></span></label></div>
+    </section>
+    <aside class="card">
+      <h2 data-t="files"></h2>
+      <label class="pick"><input type="file" id="original" accept="image/png,.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m3 18 5-5 3 3 4-5 6 6"/></svg><span><span data-t="original"></span><small id="nameOriginal"></small></span></label>
+      <label class="pick"><input type="file" id="edited" accept="image/png,.png"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-6"/><path d="m9 15 1-4 9-9 3 3-9 9z"/></svg><span><span data-t="edited"></span><small id="nameEdited"></small></span></label>
+      <p class="hint" data-t="limits"></p>
+      <hr>
+      <h2 data-t="area"></h2>
+      <div class="coords">
+        <label>X<input type="number" id="x" min="0" step="1" inputmode="numeric"></label>
+        <label>Y<input type="number" id="y" min="0" step="1" inputmode="numeric"></label>
+        <label><span data-t="width"></span><input type="number" id="w" min="1" step="1" inputmode="numeric"></label>
+        <label><span data-t="height"></span><input type="number" id="h" min="1" step="1" inputmode="numeric"></label>
+      </div>
+      <p class="hint" data-t="origin"></p>
+      <p id="alert" role="alert"></p>
+      <div id="stats" aria-live="polite">
+        <div class="between"><span data-t="kept"></span><b id="inside">—</b></div>
+        <div class="between"><span data-t="removed"></span><b id="outside">—</b></div>
+        <div class="between"><span data-t="left"></span><b id="leaks">—</b></div>
+      </div>
+      <button id="download" disabled data-t="download"></button>
+    </aside>
+  </div>
+  <footer data-t="foot"></footer>
+</main>
+<script>
+'use strict';
+const strings = {
+  en:{
+    offline:'Local processing only',intro:'Keep the edit inside one rectangle. Restore the original everywhere else.',
+    demo:'Load sample',sample:'Sample',original:'Original',edited:'Edited',result:'Result',files:'Choose two PNGs',
+    empty:'Choose the original and the edited image.',pick:'Select a PNG file',limits:'Same dimensions. Static PNGs only, up to 16 MiB, 8,192 px per side and 6 MP each.',
+    drag:'Drag over the preview to set the edit area.',outline:'Show selection',area:'Allowed edit area',width:'Width',height:'Height',
+    origin:'Pixels from the top left. The first pixel is (0, 0).',kept:'Changed pixels inside',removed:'Restored outside',left:'Still changed outside',
+    download:'Download result PNG',foot:'Your images stay in this browser. Counts compare decoded 8-bit sRGB canvas pixels (RGBA) with the original. The exported PNG excludes the selection border. Color profiles, metadata and hidden RGB values under transparency may change.',
+    mismatch:'Dimensions differ. Pick two images of the same size.',format:'Choose a valid, non-animated PNG.',large:'This file exceeds the size or dimension limits.',
+    rect:'Enter whole pixels within the image. Width and height must be positive.',err:'The browser could not process this image. Try a smaller PNG.',busy:'Reading PNG…',
+    verify:'The outside pixels did not match. Download disabled.',export:'PNG export failed. Try a smaller image.'
+  },
+  ru:{
+    offline:'Обработка на устройстве',intro:'Сохрани правку внутри рамки. Всё за её пределами возьми из оригинала.',
+    demo:'Загрузить пример',sample:'Пример',original:'Оригинал',edited:'Правка',result:'Результат',files:'Выбери два PNG',
+    empty:'Выбери оригинал и изменённое изображение.',pick:'Выбрать файл PNG',limits:'Одинаковые размеры, без анимации. Каждый PNG до 16 МиБ, 8192 пикселей по стороне и 6 Мп.',
+    drag:'Выдели область правки мышью или пальцем.',outline:'Показать рамку',area:'Область правки',width:'Ширина',height:'Высота',
+    origin:'Координаты в пикселях от левого верхнего угла (0, 0).',kept:'Изменено внутри, пикс.',removed:'Восстановлено снаружи',left:'Осталось изменений снаружи',
+    download:'Скачать результат в PNG',foot:'Файлы остаются в браузере. Сравнение идёт с исходником по пикселям холста в 8-битном sRGB (RGBA). Рамка в PNG не попадает. Цветовой профиль, метаданные и скрытые значения RGB прозрачных пикселей могут измениться.',
+    mismatch:'Размеры не совпадают. Выбери два изображения одинакового размера.',format:'Нужен корректный PNG без анимации.',large:'Файл превышает лимит по размеру или разрешению.',
+    rect:'Укажи целые координаты в пределах изображения. Ширина и высота должны быть положительными.',err:'Браузер не смог обработать изображение. Попробуй PNG поменьше.',busy:'Чтение PNG…',
+    verify:'Пиксели за рамкой различаются. Скачивание отключено.',export:'Не удалось сохранить PNG. Попробуй изображение поменьше.'
+  }
+};
+const el = id => document.getElementById(id);
+const canvas = el('canvas'), ctx = canvas.getContext('2d',{willReadFrequently:true});
+const fields = ['x','y','w','h'].map(el);
+const roles = ['original','edited'], versions = {original:0,edited:0};
+let lang=location.hash==='#ru'?'ru':'en', sample=false, view='result', pair={}, issue={}, drag=null, revision=0, area=null;
+const tr = key => strings[lang][key];
+const integer = n => n.toLocaleString(lang==='ru'?'ru-RU':'en-US');
+const current = () => pair.original || pair.edited;
+const error = () => issue.original || issue.edited || issue.area || issue.render || '';
+function labels(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(node=>node.textContent=tr(node.dataset.t));
+  for (const id of ['en','ru']) el(id).setAttribute('aria-pressed',String(lang===id));
+  for(const role of roles){
+    const im=pair[role], name=role==='original'?el('nameOriginal'):el('nameEdited');
+    name.textContent=im?(sample?tr('sample'):im.name)+' · '+im.width+' × '+im.height:tr('pick');
+  }
+  const im=current();
+  el('size').textContent=im?(sample?tr('sample')+' · ':'')+im.width+' × '+im.height+' px':'PNG';
+  el('alert').textContent=error()?tr(error()):'';
+}
+function setBox(r){
+  const im=current(), b=el('box');
+  b.hidden=!im||!r||!el('outline').checked;
+  if(b.hidden)return;
+  b.style.left=r.x/im.width*100+'%'; b.style.top=r.y/im.height*100+'%';
+  b.style.width=r.w/im.width*100+'%'; b.style.height=r.h/im.height*100+'%';
+}
+function show(){
+  const im=current(), ready=Boolean(pair.original&&pair.edited&&area&&!error());
+  if(!ready)view=pair.original?'original':'edited';
+  for(const button of document.querySelectorAll('[data-view]')){
+    const name=button.dataset.view;
+    button.disabled=name==='result'?!ready:!pair[name];
+    button.setAttribute('aria-pressed',String(!!im&&name===view));
+  }
+  el('empty').hidden=!!im;el('frame').hidden=!im;
+  el('download').disabled=!ready;
+  el('outline').disabled=!im;
+  if(!im){canvas.width=canvas.height=1;return;}
+  if(canvas.width!==im.width||canvas.height!==im.height){canvas.width=im.width;canvas.height=im.height;}
+  el('frame').style.width='min(100%, '+(im.width/im.height*64)+'vh)';
+  // For a mismatched pair show only the image that defines the coordinates.
+  if(issue.area==='mismatch'){
+    view='original';
+    document.querySelector('[data-view="edited"]').disabled=true;
+  }
+  if(view!=='result')ctx.putImageData(pair[view].pixels,0,0);
+  else paintResult();
+  setBox(area);
+}
+function paintResult(){
+  const {x,y,w,h}=area;
+  ctx.putImageData(pair.original.pixels,0,0);
+  ctx.putImageData(pair.edited.pixels,0,0,x,y,w,h);
+}
+function stats(a,b,c){
+  [a,b,c].forEach((value,i)=>el(['inside','outside','leaks'][i]).textContent=value===undefined?'—':integer(value));
+}
+function update(){
+  revision++;drag=null;area=null;delete issue.area;delete issue.render;stats();
+  const a=pair.original,b=pair.edited,im=current();
+  fields.forEach(f=>f.disabled=!im);
+  if(im){
+    const [x,y,w,h]=fields.map(f=>f.valueAsNumber);
+    if(a&&b&&(a.width!==b.width||a.height!==b.height))issue.area='mismatch';
+    else if(![x,y,w,h].every(Number.isInteger)||x<0||y<0||w<1||h<1||x+w>im.width||y+h>im.height)issue.area='rect';
+    else area={x,y,w,h};
+  }
+  try{
+    if(a&&b&&area&&!error()){
+      view='result';show();
+      const p=new Uint32Array(a.pixels.data.buffer),q=new Uint32Array(b.pixels.data.buffer);
+      const actual=new Uint32Array(ctx.getImageData(0,0,a.width,a.height).data.buffer);
+      const {x,y,w,h}=area;
+      let inside=0,outside=0,leaks=0;
+      for(let j=0,k=0;j<a.height;j++)for(let i=0;i<a.width;i++,k++){
+        if(j>=y&&j<y+h&&i>=x&&i<x+w){if(p[k]!==actual[k])inside++;}
+        else{if(p[k]!==q[k]&&p[k]===actual[k])outside++;if(p[k]!==actual[k])leaks++;}
+      }
+      stats(inside,outside,leaks);
+      if(leaks){issue.render='verify';show();}
+    }else show();
+  }catch{issue.render='err';el('download').disabled=true;el('frame').hidden=true;}
+  labels();
+}
+function fill(values){fields.forEach((f,i)=>f.value=values[i]);}
+function initial(im){
+  const w=Math.max(1,Math.floor(im.width/2)),h=Math.max(1,Math.floor(im.height/2));
+  fill([Math.floor((im.width-w)/2),Math.floor((im.height-h)/2),w,h]);
+}
+function getPixels(width,height,draw){
+  const temp=document.createElement('canvas');
+  temp.width=width;temp.height=height;
+  const c=temp.getContext('2d',{willReadFrequently:true});
+  draw(c);
+  const pixels=c.getImageData(0,0,width,height);
+  temp.width=temp.height=1;
+  return {width,height,pixels};
+}
+function loadDemo(){
+  issue={};pair={};sample=true;
+  roles.forEach(role=>{
+    versions[role]++;
+    const edited=role==='edited';
+    pair[role]=getPixels(900,600,c=>{
+      c.fillStyle=edited?'#e7dbb9':'#f7eaca';c.fillRect(0,0,900,600);
+      c.fillStyle='#153e36';c.font='bold 20px system-ui';c.fillText('NORTH COAST     /     01',44,56);
+      c.fillRect(45,76,810,2);
+      c.font='bold 92px system-ui';c.fillText(edited?'DUSK':'DAWN',43,190);
+      c.fillStyle=edited?'#e5673f':'#e9ad36';c.beginPath();c.arc(685,225,104,0,Math.PI*2);c.fill();
+      function hill(y,a,b,color){
+        c.beginPath();c.moveTo(0,600);c.lineTo(0,y);
+        c.bezierCurveTo(340,a,510,b,900,y-36);c.lineTo(900,600);c.fillStyle=color;c.fill();
+      }
+      hill(292,167,507,edited?'#b8bf91':'#aec2a3');hill(395,555,246,'#447e6c');hill(478,301,681,'#123f37');
+      c.fillStyle='#fcf8e9';c.font='bold 18px system-ui';c.fillText('FIELD NOTES',46,555);c.fillRect(765,547,88,3);
+    });
+  });
+  // Restrict the sample to the title. Even the sky colors were changed in the edit.
+  fill([25,93,401,125]);el('outline').checked=true;update();
+}
+async function decode(file){
+  if(file.size>16*1024*1024)throw Error('large');
+  const bytes=new DataView(await file.arrayBuffer());
+  if(bytes.byteLength<45||bytes.getUint32(0)!==0x89504e47||bytes.getUint32(4)!==0x0d0a1a0a||
+    bytes.getUint32(8)!==13||bytes.getUint32(12)!==0x49484452)throw Error('format');
+  const width=bytes.getUint32(16),height=bytes.getUint32(20);
+  if(!width||!height)throw Error('format');
+  if(width>8192||height>8192||width*height>6000000)throw Error('large');
+  let ended=false;
+  for(let i=8;i+12<=bytes.byteLength;){
+    const len=bytes.getUint32(i),type=bytes.getUint32(i+4);
+    if(i+12+len>bytes.byteLength||type===0x6163544c)throw Error('format');
+    if(type===0x49454e44){ended=true;break;}
+    i+=12+len;
+  }
+  if(!ended)throw Error('format');
+  const url=URL.createObjectURL(file),img=new Image();
+  try{
+    img.src=url;
+    try{await img.decode();}catch{throw Error('format');}
+    if(img.naturalWidth!==width||img.naturalHeight!==height)throw Error('format');
+    return {...getPixels(width,height,c=>c.drawImage(img,0,0)),name:file.name};
+  }finally{URL.revokeObjectURL(url);}
+}
+for(const role of roles)el(role).onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  e.target.value='';
+  if(sample){sample=false;pair={};issue={};fill(['','','','']);}
+  const version=++versions[role],prior=current();
+  delete pair[role];issue[role]='busy';update();
+  try{
+    const im=await decode(file);
+    if(version!==versions[role])return;
+    const before=current()||prior;
+    pair[role]=im;delete issue[role];
+    if(!before||before.width!==current().width||before.height!==current().height||fields.every(f=>!f.value))initial(current());
+  }catch(err){
+    if(version!==versions[role])return;
+    issue[role]=['large','format'].includes(err.message)?err.message:'err';
+  }
+  update();
+};
+function point(e){
+  const r=canvas.getBoundingClientRect();
+  const pos=(d,size,full)=>Math.min(full-1,Math.max(0,Math.floor(d/size*full)));
+  return {x:pos(e.clientX-r.left,r.width,canvas.width),y:pos(e.clientY-r.top,r.height,canvas.height)};
+}
+function dragged(e){
+  const p=point(e),q=drag.start;
+  return {x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w:Math.abs(p.x-q.x)+1,h:Math.abs(p.y-q.y)+1};
+}
+canvas.onpointerdown=e=>{
+  if(e.button!==0||drag||issue.area==='mismatch')return;
+  canvas.setPointerCapture(e.pointerId);drag={id:e.pointerId,start:point(e)};
+  el('outline').checked=true;setBox(dragged(e));
+};
+canvas.onpointermove=e=>{if(drag&&drag.id===e.pointerId)setBox(dragged(e));};
+canvas.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const r=dragged(e);fill([r.x,r.y,r.w,r.h]);update();
+};
+canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+  if(drag&&drag.id===e.pointerId){drag=null;setBox(area);}
+};
+for(const button of document.querySelectorAll('[data-view]'))button.onclick=()=>{view=button.dataset.view;show();};
+for(const field of fields)field.oninput=update;
+for(const id of ['en','ru'])el(id).onclick=()=>{lang=id;labels();};
+el('outline').onchange=()=>setBox(area);
+el('demo').onclick=loadDemo;
+el('download').onclick=()=>{
+  if(el('download').disabled||error())return;
+  const rev=revision;view='result';show();el('download').disabled=true;
+  canvas.toBlob(blob=>{
+    if(rev!==revision)return;
+    el('download').disabled=false;
+    if(!blob){el('alert').textContent=tr('export');return;}
+    const link=document.createElement('a'),url=URL.createObjectURL(blob);
+    link.href=url;link.download='imagelock-result.png';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+  },'image/png');
+};
+loadDemo();
+</script>
+</body>
+</html>

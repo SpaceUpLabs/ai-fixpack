@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f7f2">
+<title>AI FixPack · Instruction builder</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#182721;--green:#10634e;--muted:#576961;--line:#dce1da;--mint:#cbf7da;--bg:#f7f7f2}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,a,input{font:inherit;touch-action:manipulation}button,a{color:inherit}button{border:none;background:none;cursor:pointer;padding:0}button:hover,a:hover{filter:brightness(.91)}:focus-visible{outline:3px solid #e09b39;outline-offset:3px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+main,nav,footer{max-width:1180px;width:92%;margin:auto}nav,.brand,.inline,.row,.cta,.tabs,.head,.bar,.sub{display:flex;align-items:center}
+nav,footer,.head,.row{justify-content:space-between}nav{height:80px;border-bottom:1px solid var(--line);gap:10px}
+.brand{font-weight:760;font-size:23px;letter-spacing:-1px;gap:12px}.brand svg{background:var(--green);width:38px;height:38px;padding:7px;border-radius:11px;color:var(--mint);stroke-width:3}
+.inline{gap:20px}.inline a{font-size:14px;font-weight:600;text-underline-offset:4px}
+.tabs{background:#e8ebe4;border-radius:11px;padding:3px;gap:2px}.tabs button{padding:7px 13px;border-radius:8px;font-size:13px;font-weight:700}.tabs button[aria-pressed=true]{background:white;box-shadow:0 1px 3px #162c2124}
+header{margin:42px 0 29px}h1{font-size:clamp(34px,4.2vw,58px);letter-spacing:-.05em;line-height:1.08;margin:0 0 13px;font-weight:690}
+header p{font-size:17px;color:var(--muted);max-width:760px;margin:0}
+.grid{display:grid;grid-template-columns:1.23fr 1fr;gap:26px;align-items:start}
+.presets{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.presets button{border:1px solid #cfd7ce;border-radius:30px;font-weight:560;font-size:14px;background:#fff;padding:8px 15px}
+.presets button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#list{border-radius:18px;border:1px solid var(--line);background:#fff;overflow:hidden}.feature+.feature{border-top:1px solid #e7ece7}
+.row{gap:12px;padding:12px 19px;min-height:77px}.info{display:flex;text-align:left;gap:13px;flex:1;align-items:center}.icon{width:39px;height:39px;border-radius:12px;display:grid;place-items:center;background:#e8f5eb;color:var(--green);flex:none}.title{display:flex;font-size:16px;align-items:center;gap:7px;font-weight:680;letter-spacing:-.3px}.title svg{width:14px;height:14px;opacity:.65}.info[aria-expanded=true] .title svg{transform:rotate(180deg)}.small{font-size:14px;color:var(--muted);display:block;margin-top:3px;line-height:1.36}.switch{appearance:none;display:block;position:relative;width:44px;height:26px;background:#c1cbc5;border-radius:17px;cursor:pointer;flex:none;margin:0}.switch:checked{background:var(--green)}.switch:before{content:'';position:absolute;left:4px;top:4px;width:18px;height:18px;background:white;border-radius:50%;box-shadow:0 1px 3px #0001;transition:transform .15s}.switch:checked:before{transform:translateX(18px)}
+.feature:has(.switch:not(:checked)) .icon{background:#f3f4f3;color:#76887e}
+.example{font-size:14px;line-height:1.55;border-left:3px solid #8fc9a3;padding:10px 16px;margin:0 19px 16px 70px;background:#f4f8f3;border-radius:0 10px 10px 0}.example b{display:block;color:var(--green);margin-bottom:3px}
+aside{position:sticky;top:18px;min-width:0}.output{background:#133c32;color:#fff;padding:26px;border-radius:20px;box-shadow:0 6px 12px #20342809}.head{gap:10px}.head h2{font-size:21px;letter-spacing:-.6px;margin:0;font-weight:610}.counter{font:13px ui-monospace,monospace;color:var(--mint);white-space:nowrap}.bar{gap:5px;margin:17px 0 20px}.bar i{height:4px;background:#426258;border-radius:8px;flex:1}.bar i.on{background:#9df2b7}
+textarea{width:100%;height:clamp(200px,38vh,416px);resize:vertical;display:block;background:none;color:#ebf7f0;font-family:inherit;font-size:15px;line-height:1.6;border:none;padding:0 14px 0 0;scrollbar-color:#86ac96 transparent;white-space:pre-wrap}
+textarea::placeholder{color:#d7e5df}.sub{color:#bedacd;font-size:13px;gap:8px;margin:10px 0 16px;justify-content:space-between}.sub button{color:white;text-decoration:underline;text-underline-offset:3px}
+.cta{gap:10px}.cta button,.mobile{background:#b6f6bf;color:#103c2d;border-radius:12px;min-height:49px;display:flex;align-items:center;justify-content:center;gap:9px;font-weight:650;font-size:16px}.cta button:first-child{flex:1}.cta #save{background:#285244;color:#fff;width:52px}.cta button:disabled,.mobile:disabled{opacity:.48;cursor:default}
+.guide{padding:19px 6px 0}.guide h3{margin:0;font-size:16px}.guide p{color:var(--muted);font-size:14px;margin:6px 0 12px}.guide a{font-size:14px;text-decoration:underline;text-underline-offset:4px;color:var(--green);font-weight:600}
+footer{display:flex;margin-top:34px;border-top:1px solid var(--line);padding:17px 0 28px;color:var(--muted);font-size:13px;gap:15px}.mobile{display:none}
+#alert{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;max-width:90vw;width:max-content;padding:12px 19px;border-radius:12px;z-index:8;font-size:14px}
+@media(max-width:850px){.grid{grid-template-columns:1.08fr 1fr;gap:17px}.output{padding:20px}.row{padding:12px 13px}.presets button{font-size:13px;padding:7px 11px}.example{margin-left:18px}}
+@media(max-width:740px){main,nav,footer{width:min(92%,560px)}.grid{display:block}nav{height:67px}.brand{font-size:20px;gap:8px}.brand svg{width:33px;height:33px}.inline{gap:12px}.inline a{display:none}header{margin:30px 0 21px}header p{font-size:15px}aside{margin-top:20px;position:static}.info{gap:10px}.small{font-size:13px}.icon{width:32px;height:35px;border-radius:9px}.switch{width:42px;height:24px}.switch:before{top:3px;left:3px}.cta button,.mobile{font-size:15px}.mobile{display:flex;position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);color:white;background:#10634e;box-shadow:0 3px 14px #001c1733;padding:0 16px;white-space:nowrap;width:min(92%,560px);z-index:4}.mobile.off{display:none}footer{padding-bottom:85px}.mobile:disabled{opacity:1;background:#65766f}#alert{bottom:83px}}
+@media(max-width:370px){.row{gap:6px}.icon{display:none}.brand{font-size:18px}.presets{gap:5px}.tabs button{padding:6px 10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav>
+<div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h6l3-4m-9 9h11l5-6M4 17h7l4 4m0-4 5-6"/></svg>AI FixPack</div>
+<div class="inline"><a href="imagelock.html" id="imageLink">ImageLock ↗</a><div class="tabs" role="group" aria-label="Language / Язык"><button id="en" lang="en">EN</button><button id="ru" lang="ru">RU</button></div></div>
+</nav>
+<main>
+<header><h1 id="heading"></h1><p id="subtitle"></p></header>
+<div class="grid">
+<section><div class="presets" id="profiles"></div><div id="list"></div></section>
+<aside id="panel">
+<div class="output">
+<div class="head"><h2 id="caption"></h2><span class="counter" id="count"></span></div>
+<div id="bar" class="bar" aria-hidden="true"></div>
+<textarea id="result" aria-labelledby="caption" spellcheck="false" readonly></textarea>
+<div class="sub"><span id="size"></span><button id="select"></button></div>
+<div class="cta"><button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1h1"/></svg><span id="copyLabel"></span></button><button id="save"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button></div>
+</div>
+<div class="guide"><h3 id="how"></h3><p id="steps"></p><p id="note"></p><a id="local" href="imagelock.html"></a><!-- plugin-download --></div>
+</aside>
+</div>
+<noscript>Enable JavaScript to build instructions. Включите JavaScript для сборки инструкций.</noscript>
+</main>
+<footer><span id="privacy"></span><span>AI FixPack Lite · v0.1.0</span></footer>
+<button class="mobile" id="quick"></button><div id="alert" role="status" hidden></div>
+<script type="application/json" id="catalog">
+[
+  [
+    "OnlyThis",
+    "M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5M9 12h6m-3-3v6",
+    [
+      "Change only the part you point to.",
+      "Change only what I specify. Compare the rest with the original and flag any unavoidable side effects.",
+      "Replace “Wednesday” with “Friday”. Keep every other word and line break."
+    ],
+    [
+      "Менять только указанный фрагмент.",
+      "Меняй только то, что я указал. Сверяй остальное с оригиналом и предупреждай о неизбежных побочных правках.",
+      "Замени «среда» на «пятница». Сохрани остальные слова и переносы строк."
+    ]
+  ],
+  [
+    "NoYesMan",
+    "M3 4h13v10H8l-5 4zm16 4h2v13l-4-4h-5M7 9h5",
+    [
+      "Challenge weak assumptions, even mine.",
+      "Judge my claims independently. Point out specific errors, give reasons and revise your view when the evidence changes.",
+      "I think a 50% rise cancels a 50% drop. Am I right?"
+    ],
+    [
+      "Проверять мои доводы и указывать на ошибки.",
+      "Оценивай мои доводы независимо. Объясняй конкретные ошибки. Меняй вывод, когда появляются новые доказательства.",
+      "Мне кажется, рост на 50% компенсирует падение на 50%. Я прав?"
+    ]
+  ],
+  [
+    "NoBullshit",
+    "M4 6h16M4 12h11M4 18h6",
+    [
+      "Lead with the answer and skip filler.",
+      "Start with the answer. Skip filler and repetition. Keep details that could change the decision.",
+      "Explain the delay in one sentence, including the new delivery date."
+    ],
+    [
+      "Сразу отвечать по делу, без лишних вступлений.",
+      "Начинай с ответа. Убирай повторы и пустые фразы. Сохраняй детали, от которых зависит решение.",
+      "Объясни задержку одним предложением и укажи новую дату доставки."
+    ]
+  ],
+  [
+    "FactCheck",
+    "M15.5 15.5 21 21M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0M7 10l2.5 2.5L14 8",
+    [
+      "Show what the sources actually support.",
+      "Verify doubtful or current claims against primary sources when available. Cite only what you checked. Mark uncertainty.",
+      "Does the airline’s page actually say that checked luggage is included? Quote the relevant line."
+    ],
+    [
+      "Показывать, что подтверждают источники.",
+      "Проверяй спорные и свежие данные по доступным первоисточникам. Ссылайся лишь на проверенное. Отмечай неопределённость.",
+      "На сайте авиакомпании точно сказано, что багаж включён? Покажи нужную строку."
+    ]
+  ],
+  [
+    "MemoryLock",
+    "M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3m-4 5v2",
+    [
+      "Keep agreed details consistent across revisions.",
+      "Track confirmed decisions in this chat. Flag conflicts and honor explicit updates. Never assume memory across chats.",
+      "The price stays at €35 in every draft. Change the headline only."
+    ],
+    [
+      "Сохранять согласованные детали при правках.",
+      "Учитывай решения в этом чате. Отмечай противоречия и явные изменения. Не обещай память между чатами.",
+      "Во всех версиях оставь цену 35 €. Сейчас поменяй только заголовок."
+    ]
+  ],
+  [
+    "ImageLock",
+    "M3 4h18v16H3zM3 16l5-5 4 4 3-3 6 6M16 8h.1",
+    [
+      "Define which parts of an image may change.",
+      "For image edits, define the allowed area. Preserve the rest and disclose whether unchanged pixels were verified.",
+      "Replace only the number inside the price tag. Keep the product and background intact."
+    ],
+    [
+      "Указывать, какую область изображения менять.",
+      "Для правки изображения определи разрешённую область. Сохрани остальное. Скажи, проверялось ли совпадение пикселей.",
+      "Замени только цифру на ценнике. Товар и фон оставь как есть."
+    ]
+  ],
+  [
+    "RealTalk",
+    "M4 15 16 3l5 5L9 20l-6 1zM13 6l5 5M4 15l5 5",
+    [
+      "Match your writing style and keep your meaning.",
+      "When drafting for me, follow my examples, tone and audience. Keep facts and intent. Skip stock phrases.",
+      "Use my last two messages as style examples. Write a brief reply to a friend."
+    ],
+    [
+      "Писать в твоём стиле и сохранять смысл.",
+      "В моих текстах учитывай мои примеры, тон и адресата. Сохраняй факты и смысл. Избегай шаблонов.",
+      "Возьми за образец мои два последних сообщения и напиши короткий ответ другу."
+    ]
+  ],
+  [
+    "ContextBridge",
+    "M3 8h17m-5-5 5 5-5 5M21 16H4m5 5-5-5 5-5",
+    [
+      "Create a brief you can paste into a new chat.",
+      "For a handoff, summarize the goal, decisions, progress, open questions and next action. Omit secrets.",
+      "Give me a short handoff for a new chat. Include the approved draft and what remains."
+    ],
+    [
+      "Собирать памятку для продолжения в новом чате.",
+      "Для переноса в новый чат собери цель, решения, прогресс, вопросы и следующий шаг. Исключи секретные данные.",
+      "Подготовь памятку для нового чата. Добавь утверждённый вариант и оставшиеся задачи."
+    ]
+  ],
+  [
+    "ProofOfWork",
+    "M8 4H4v17h16V4h-4M8 3h8v4H8zM8 14l3 3 5-6",
+    [
+      "Separate completed work from untested claims.",
+      "For actions, say what was done, how it was checked and what remains unverified. Never invent results.",
+      "Which tests did you run? Show the result and list anything you could not check."
+    ],
+    [
+      "Различать сделанное и непроверенное.",
+      "По выполненным действиям укажи результат, способ проверки и пробелы. Не выдавай планы за выполненную работу.",
+      "Какие тесты ты запускал? Покажи результаты и напиши, что проверить не удалось."
+    ]
+  ],
+  [
+    "UndoAI",
+    "M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2",
+    [
+      "Undo a specific edit while keeping later work.",
+      "Undo only the requested change using known versions. Keep later edits. If versions are missing, say so.",
+      "Undo the headline change from yesterday but keep the price I corrected today."
+    ],
+    [
+      "Отменять отдельную правку, сохраняя остальные.",
+      "Для отмены используй доступные версии. Сохрани более поздние правки. Скажи, если нужной версии нет.",
+      "Верни вчерашний заголовок, но сохрани цену, которую я сегодня поправил."
+    ]
+  ]
+]
+</script>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const ui={
+en:{heading:'How should your AI respond?',subtitle:'Pick the rules you want. Open any name for an example, then copy your instructions into ChatGPT.',caption:'Your instructions',copyLabel:'Copy instructions',select:'Select text',how:'Where to paste',steps:'Try these rules in one chat first. For future chats, merge them with your existing text in Settings → Personalization → Custom Instructions.',note:'These rules guide responses. File recovery needs a saved version. Pixel protection needs an image tool.',local:'Open the local ImageLock editor ↗',privacy:'Works offline. No tracking or uploads.',empty:'Turn on a rule to preview it here.',save:'Download a text file',example:'Try asking',copied:'Copied to clipboard',manual:'Text selected. Choose Copy on your device.',chars:'characters',all:'All 10',daily:'Everyday',writing:'Writing',project:'Projects',none:'Clear'},
+ru:{heading:'Как должен отвечать ИИ?',subtitle:'Выбери правила и скопируй инструкцию в ChatGPT. Нажми на название функции, чтобы увидеть пример.',caption:'Твоя инструкция',copyLabel:'Скопировать инструкцию',select:'Выделить текст',how:'Куда вставить',steps:'Сначала попробуй правила в одном чате. Чтобы они действовали в других чатах, добавь их к своему тексту в разделе «Настройки → Персонализация → Пользовательские инструкции».',note:'Правила направляют ответы ИИ. Для отката нужна сохранённая версия. Для точной защиты пикселей нужен редактор.',local:'Открыть локальный редактор ImageLock ↗',privacy:'Работает офлайн. Без аналитики и отправки файлов.',empty:'Включи хотя бы одно правило.',save:'Скачать текстовый файл',example:'Пример запроса',copied:'Скопировано в буфер обмена',manual:'Текст выделен. Выбери «Скопировать» на устройстве.',chars:'знаков',all:'Все 10',daily:'На каждый день',writing:'Тексты',project:'Проекты',none:'Сбросить'}
+};
+const rules=JSON.parse(byId('catalog').textContent);
+const presets={all:[0,1,2,3,4,5,6,7,8,9],daily:[0,1,2,3,6],writing:[0,2,4,6],project:[0,3,4,5,7,8,9],none:[]};
+let enabled=new Set(presets.all), lang=location.hash==='#ru'?'ru':'en', timer;
+const content=r=>r[lang==='en'?2:3];
+function draw(){
+ const t=ui[lang]; document.documentElement.lang=lang;
+ for(const a of [byId('local'),byId('imageLink')])a.href='imagelock.html#'+lang;
+ document.title='AI FixPack · '+t.caption;
+ ['heading','subtitle','caption','select','copyLabel','how','steps','note','local','privacy'].forEach(id=>byId(id).textContent=t[id]);
+ ['en','ru'].forEach(id=>byId(id).setAttribute('aria-pressed',String(id===lang)));
+ byId('alert').hidden=true;
+ byId('save').title=t.save;byId('save').setAttribute('aria-label',t.save);
+ byId('result').placeholder=t.empty;
+ byId('profiles').replaceChildren();byId('list').replaceChildren();
+ for(const [key,values] of Object.entries(presets)){
+   const b=document.createElement('button');b.textContent=t[key];b.id='profile-'+key;
+   b.onclick=()=>{enabled=new Set(values);refresh()};byId('profiles').append(b);
+ }
+ rules.forEach((rule,i)=>{
+   const el=document.createElement('article');el.className='feature';
+   el.innerHTML='<div class="row"><button class="info" aria-expanded="false" aria-controls="example-'+i+'"><span class="icon"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+rule[1]+'"/></svg></span><span><span class="title">'+rule[0]+'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span><span class="small">'+content(rule)[0]+'</span></span></button><input type="checkbox" class="switch" role="switch" aria-label="'+rule[0]+'"></div><div class="example" hidden id="example-'+i+'"><b>'+t.example+'</b>'+content(rule)[2]+'</div>';
+   const b=el.querySelector('button'), example=el.querySelector('.example');
+   b.onclick=()=>{example.hidden=!example.hidden;b.setAttribute('aria-expanded',String(!example.hidden))};
+   el.querySelector('input').onchange=e=>{if(e.target.checked)enabled.add(i);else enabled.delete(i);refresh()};
+   byId('list').append(el);
+ });
+ refresh();
+}
+function refresh(){
+ const t=ui[lang],n=enabled.size;
+ document.querySelectorAll('.switch').forEach((el,i)=>el.checked=enabled.has(i));
+ for(const [key,values] of Object.entries(presets)){
+   byId('profile-'+key).setAttribute('aria-pressed',String(n===values.length&&values.every(i=>enabled.has(i))));
+ }
+ const result=rules.filter((_,i)=>enabled.has(i)).map(r=>content(r)[1]).join('\n');
+ byId('result').value=result;
+ byId('size').textContent=result.length+' '+t.chars;
+ byId('count').textContent=n+' / 10';
+ byId('quick').textContent=t.copyLabel+' · '+n+'/10';
+ byId('bar').innerHTML=rules.map((_,i)=>'<i class="'+(enabled.has(i)?'on':'')+'"></i>').join('');
+ for(const k of ['select','save','copy','quick'])byId(k).disabled=n===0;
+}
+function selectText(){const box=byId('result');box.focus();box.select();box.setSelectionRange(0,box.value.length)}
+function notify(message){clearTimeout(timer);const box=byId('alert');box.textContent=message;box.hidden=false;timer=setTimeout(()=>box.hidden=true,3200)}
+async function copy(){
+ let ok=false;
+ try{await navigator.clipboard.writeText(byId('result').value);ok=true}
+ catch{selectText();try{ok=document.execCommand('copy')}catch{}}
+ notify(ok?ui[lang].copied:ui[lang].manual);
+}
+byId('copy').onclick=byId('quick').onclick=copy;byId('select').onclick=selectText;
+byId('save').onclick=()=>{
+ const download=document.createElement('a');
+ download.href=URL.createObjectURL(new Blob([byId('result').value],{type:'text/plain;charset=utf-8'}));
+ download.download='AI-FixPack-'+lang+'.txt';document.body.append(download);download.click();download.remove();
+ setTimeout(()=>URL.revokeObjectURL(download.href),30000);
+};
+['en','ru'].forEach(id=>byId(id).onclick=()=>{lang=id;draw();quickVisibility()});
+function quickVisibility(){byId('quick').classList.toggle('off',byId('panel').getBoundingClientRect().top<innerHeight-65)}
+draw();quickVisibility();addEventListener('scroll',quickVisibility,{passive:true});addEventListener('resize',quickVisibility);
+</script>
+</body>
+</html>
