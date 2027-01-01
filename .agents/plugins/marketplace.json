@@ -1,0 +1,12 @@
+{
+  "name": "fixpack-local",
+  "interface": {"displayName": "AI FixPack"},
+  "plugins": [
+    {
+      "name": "ai-fixpack",
+      "source": {"source": "local", "path": "./plugins/ai-fixpack"},
+      "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+      "category": "Productivity"
+    }
+  ]
+}
