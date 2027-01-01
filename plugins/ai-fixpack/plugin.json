@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ai-fixpack",
+  "version": "0.1.0",
+  "description": "Ten skills for precise edits, better answers and recoverable work. English and Russian.",
+  "author": {"name": "AI FixPack contributors"},
+  "license": "MIT",
+  "keywords": ["editing", "fact-checking", "writing", "image-editing", "versioning"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "AI FixPack",
+        "shortDescription": "Keep edits focused, check claims and recover prior versions.",
+        "longDescription": "Choose a skill to make one edit, challenge an assumption, write in your voice, check the evidence or hand work to a new chat. Includes optional local tools for text and PNG files.",
+        "developerName": "AI FixPack contributors",
+        "category": "Productivity",
+        "brandColor": "#10634E",
+        "defaultPrompt": [
+          "Use OnlyThis to replace just the date in this invitation.",
+          "Use FactCheck to mark which statements the source supports.",
+          "Собери с ContextBridge короткую памятку для нового чата."
+        ]
+      }
+    }
+  }
+}
