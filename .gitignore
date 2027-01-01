@@ -1,0 +1,9 @@
+.fixpack/
+__pycache__/
+*.py[cod]
+.DS_Store
+dist/
+.env
+.env.*
+.venv/
+node_modules/
